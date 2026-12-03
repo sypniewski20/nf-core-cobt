@@ -1,13 +1,13 @@
-include { FILTER_COVERAGE_PATIENTS } from '../modules/filter_coverage_patients'
-include { FILTER_COVERAGE_GNOMAD }   from '../modules/gnomad_coverage'
+include { FILTER_COVERAGE_PATIENTS } from '../../modules/local/cobt/filter_coverage_patients'
+include { FILTER_COVERAGE_GNOMAD }   from '../../modules/local/cobt/gnomad_coverage'
 include {
     INTERSECT_COVERAGE;
     INTERSECT_APPRIS;
     INTERSECT_BLACKLIST
-} from '../modules/intersect'
-include { REFORMAT_GNOMAD_COVERAGE } from '../modules/reformat'
-include { APPRIS_PRINCIPAL }         from '../modules/appris_principal'
-include { PRINCIPAL_RESTRICTION }      from '../modules/restriction'
+} from '../../modules/local/cobt/intersect'
+include { REFORMAT_GNOMAD_COVERAGE } from '../../modules/local/cobt/reformat'
+include { APPRIS_PRINCIPAL }         from '../../modules/local/cobt/appris_principal'
+include { PRINCIPAL_RESTRICTION }      from '../../modules/local/cobt/restriction'
 
 workflow PREPARE_REGIONS {
 
@@ -62,5 +62,6 @@ workflow PREPARE_REGIONS {
     )
 
     emit:
-    regions = INTERSECT_BLACKLIST.out
+    regions     = INTERSECT_BLACKLIST.out
+    transcripts = PRINCIPAL_RESTRICTION.out
 }

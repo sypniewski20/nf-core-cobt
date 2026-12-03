@@ -13,6 +13,7 @@ parser.add_argument('-d', '--driver_memory', required=True, help='memory for Spa
 parser.add_argument('-e', '--executor_memory', required=False, default="64g", help='memory for Spark executors (e.g. 64g)')
 parser.add_argument('-c', '--cores', required=True, help='number of cores to use (e.g. 12)')
 parser.add_argument('-t', '--tmp_hail', required=True, help='path to your hail temporary folder')
+parser.add_argument('-ht', '--hail_table', required=True, help='path to hail matrix patients', default='hail_matrix_patients.mt')
 
 args = parser.parse_args()
 
@@ -27,7 +28,7 @@ hl.init(
 )
 
 # Load the matrix table
-mat = hl.read_matrix_table(os.getcwd()+'/data/hail_matrix_patients.mt')
+mat = hl.read_matrix_table(args.hail_table)
 
 # Extract transcript information
 mat = mat.annotate_rows(info = mat.info.annotate(transcript = mat.info.CSQ.split('\\|')[6]))

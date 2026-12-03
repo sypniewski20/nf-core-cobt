@@ -1,3 +1,6 @@
+# =========================
+# Nextflow
+# =========================
 .nextflow*
 work/
 .lineage/
@@ -12,20 +15,86 @@ output/
 test_output/
 testing/
 testing*
+run_params.yaml
+results_stub
+
+# =========================
+# Test data
+# =========================
+test_data
 data/
+
+# =========================
+# R / RStudio
+# =========================
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+
+# R package build artifacts
+*.tar.gz
+*.Rcheck/
+.Rcheck/
+*.Rout
+*.Rout.save
+*.Rout.fail
+src/*.o
+src/*.so
+src/*.dll
+src/*.dylib
+src/*.a
+src/symbols.rds
+
+# R package documentation (if generated)
+man/*.Rd
+
+# R package caches
+.Rproj.user/
+renv/library/
+renv/staging/
+renv/cache/
+
+# R Markdown / Quarto
+*_cache/
+*_files/
+.quarto/
+_freeze/
+
+# =========================
+# Python
+# =========================
 __pycache__/
 *.py[cod]
 *$py.class
 *.egg-info/
 .pytest_cache/
 .ipynb_checkpoints/
-.DS_Store
-Thumbs.db
-.*.sw?
-*.swo
-*.code-workspace
-.idea/
-.vscode/
-.screenrc
+
+# =========================
+# Containers
+# =========================
 containers/apptainer_cache/*
 containers/*/*.sif
+
+# =========================
+# IDEs and editors
+# =========================
+.idea/
+.vscode/
+*.code-workspace
+.screenrc
+.*.sw?
+*.swo
+
+# =========================
+# Operating systems
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Other
+# =========================
+test_params.yaml

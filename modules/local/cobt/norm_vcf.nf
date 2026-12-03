@@ -6,13 +6,14 @@ process NORMALIZE_VCF {
         path(vcf)
 
     output:
-        path("patients_biallelic.vcf.gz")
+        tuple path("patients_biallelic.vcf.gz"), path("patients_biallelic.vcf.gz.tbi")
 
     script:
     
         """
 
         bcftools norm -Oz -m -any ${vcf} -o patients_biallelic.vcf.gz
+        tabix -p vcf patients_biallelic.vcf.gz
 
         """
 }

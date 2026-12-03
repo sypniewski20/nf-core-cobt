@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import sys
+import gzip
 
 argvL = sys.argv
 apprisF = argvL[1]
@@ -19,6 +20,10 @@ def getGene(st):
 	return gene_id, transcript_id
 
 def getTranscript(st): 
+	gene_id = ""
+	gene_name = ""
+	transcript_id = ""
+	exonNumber = ""
 	for s in st: 
 		if s.startswith("gene_id"): 
 			gene_id = getAtt(s).split('.')[0]
@@ -50,9 +55,14 @@ with open(apprisF, "r") as af:
             elif gene in A and transcript not in A[gene]:
                 A[gene][transcript] = ccds_id
 
+def open_text_file(path, mode="r"):
+    if path.endswith(".gz"):
+        return gzip.open(path, mode + "t", encoding="utf-8", errors="replace")
+    return open(path, mode, encoding="utf-8", errors="replace")
+
 # Construct a dictionary of gene - transcript - length
 D={} # {gene --> transcript --> transcript length}
-with open(inGencode, "r") as f:
+with open_text_file(inGencode, "r") as f:
 	for l in f:
 		if l.startswith('#'): continue
 		t = l.rstrip().split('\t')
@@ -89,7 +99,7 @@ with open(inGencode, "r") as f:
 					del D[g][t]
 
 # output the filtered gencode.cds.bed
-with open(inGencode, "r") as f, open(outGencode, "w") as og: 
+with open_text_file(inGencode, "r") as f, open(outGencode, "w") as og: 
 	for l in f:
 		if l.startswith('#'): continue
 		t = l.rstrip().split('\t')

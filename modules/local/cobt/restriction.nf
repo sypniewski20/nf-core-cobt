@@ -18,4 +18,8 @@ process PRINCIPAL_RESTRICTION {
 
 
         """
+    stub:
+        """
+        printf "1\\t65565\\t65573\\tENST00000641515:2\\tENSG00000186092:OR4F5\\t+\\n" > gencode.CDS.appris.sort.tsv
+        """
 }
