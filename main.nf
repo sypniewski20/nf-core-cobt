@@ -45,7 +45,6 @@ workflow {
             file("${params.vcf}.tbi")
         )
     )
-    ch_cov_samples     = Channel.fromPath(requireParam('cov_samples'), checkIfExists: true)
     ch_gnomad_table    = Channel.fromPath(requireParam('gnomad_table'), checkIfExists: true)
     ch_gnomad_hail     = Channel.fromPath(requireParam('gnomad_hail'), checkIfExists: true)
     ch_appris          = Channel.fromPath(requireParam('appris'), checkIfExists: true)
@@ -57,7 +56,6 @@ workflow {
 
     PREPARE_REGIONS(
         ch_vcf,
-        ch_cov_samples,
         ch_gnomad_table,
         ch_appris,
         ch_gencode,
