@@ -1,38 +1,60 @@
 #!/usr/bin/env python3
-# script to calculate one probability per gene
+"""
+Calculate one summary row per gene by aggregating
+region lengths and observed synonymous, missense,
+and PTV variants.
+"""
 
-import os
 import pandas as pd
 import numpy as np
 
-predictfile = os.getcwd()+'/gnomad_all_chr_predicted.tsv'
-data = pd.read_csv(predictfile, sep="\t")
-genelist = []
-for gene in data.geneID:
-	if gene not in genelist:
-		genelist.append(gene)
+# Input and output files
+predictfile = "gnomad_all_chr_predicted.tsv"
+pergenefile = "gnomAD_count_table.tsv"
 
-pergenefile = os.getcwd()+'/gnomAD_count_table.tsv'
-with open(pergenefile, 'w') as o:
-    o.write("%s\n" % '\t'.join(['chromosome',
-                                'transcript',
-                                'geneID',
-                                'length',
-                                'obs_syn',
-                                'obs_mis',
-                                'obs_ptv'
-                                ]))
-    for gene in genelist:
-        chrom = str(list(data.loc[data.geneID == gene].chr)[0])
-        trans = str(list(data.loc[data.geneID == gene].transcript)[0])
-        length = str(sum(data.loc[data.geneID == gene].Region_Length))
-        tot_syn = str(np.nansum(data.loc[data.geneID == gene].Region_syn_obs))
-        tot_mis = str(np.nansum(data.loc[data.geneID == gene].Region_mis_obs))
-        tot_ptv = str(np.nansum(data.loc[data.geneID == gene].Region_ptv_obs))
-        o.write("%s\n" % '\t'.join([chrom,
-                                    trans,
-                                    gene,
-                                    length,
-                                    tot_syn,
-                                    tot_mis,
-                                    tot_ptv]))
+# Read input data
+data = pd.read_csv(predictfile, sep="\t")
+
+# Extract chromosome from MappedGencodeGenomicRegions
+data["chromosome"] = (
+    data["MappedGencodeGenomicRegions"]
+    .str.extract(r"\[(chr[^:]+):", expand=False)
+)
+
+# Columns to aggregate
+sum_columns = [
+    "Region_Length",
+    "Region_syn_obs",
+    "Region_mis_obs",
+    "Region_ptv_obs"
+]
+
+# Convert numerical columns, handling missing values
+for col in sum_columns:
+    data[col] = pd.to_numeric(data[col], errors="coerce")
+
+# Group by gene and aggregate
+gene_summary = (
+    data.groupby("geneID", sort=False)
+    .agg(
+        chromosome=("chromosome", "first"),
+        transcript=("transcript", "first"),
+        geneSymbol=("geneSymbol", "first"),
+        length=("Region_Length", "sum"),
+        obs_syn=("Region_syn_obs", lambda x: x.sum()),
+        obs_mis=("Region_mis_obs", lambda x: x.sum()),
+        obs_ptv=("Region_ptv_obs", lambda x: x.sum())
+    )
+    .reset_index()
+)
+
+# Write output
+gene_summary.to_csv(
+    pergenefile,
+    sep="\t",
+    index=False,
+    na_rep="NA"
+)
+
+print(f"Finished! Results written to {pergenefile}")
+print(f"Number of genes: {len(gene_summary)}")

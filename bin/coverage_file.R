@@ -1,8 +1,9 @@
 #!/usr/bin/env Rscript
 
 library(argparse)
-library(tidyverse)
+library(dplyr)
 library(data.table)
+library(purrr)
 
 # Parse command-line arguments
 parser <- ArgumentParser(description = "Generate a 1-based BED-like file of genomic regions with >=10X coverage in >=90% of samples.")

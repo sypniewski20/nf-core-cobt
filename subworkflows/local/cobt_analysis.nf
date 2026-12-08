@@ -26,13 +26,12 @@ workflow COBT_ANALYSIS {
         ch_gnomad_hail
     )
 
-    // COUNT_PER_GENE(
-    //     val_assembly,
-    //     ch_regions
-    // )
+    COUNT_PER_GENE(
+        GNOMAD_COUNT_PROBA.out
+    )
 
     FILTER_TABLES(
-        GNOMAD_COUNT_PROBA.out,
+        COUNT_PER_GENE.out,
         val_assembly,
         ch_transcripts,
         ch_vcf,
