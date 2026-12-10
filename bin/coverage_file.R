@@ -1,10 +1,13 @@
 #!/usr/bin/env Rscript
 
-library(argparse)
-library(dplyr)
-library(data.table)
-library(purrr)
-
+suppressPackageStartupMessages({
+  suppressWarnings({
+    library(argparse)
+    library(dplyr)
+    library(data.table)
+    library(purrr)
+  })
+})
 # Parse command-line arguments
 parser <- ArgumentParser(description = "Generate a 1-based BED-like file of genomic regions with >=10X coverage in >=90% of samples.")
 
@@ -52,6 +55,10 @@ cov_df <- mosdepth_list |>
       )
   }) |>
   reduce(full_join, by = c("chromosome", "start", "end"))
+
+if (nrow(cov_df) == 0) {
+  stop("No variants in the file. Check chromosome prefix.")
+}
 
 # Calculate number of samples meeting coverage criterion
 cov_file <- cov_df |>

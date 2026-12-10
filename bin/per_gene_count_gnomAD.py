@@ -18,7 +18,7 @@ data = pd.read_csv(predictfile, sep="\t")
 # Extract chromosome from MappedGencodeGenomicRegions
 data["chromosome"] = (
     data["MappedGencodeGenomicRegions"]
-    .str.extract(r"\[(chr[^:]+):", expand=False)
+    .str.extract(r"^\[(?:chr)?([^:]+):", expand=False)
 )
 
 # Columns to aggregate
@@ -47,6 +47,9 @@ gene_summary = (
     )
     .reset_index()
 )
+
+# Same column order as original COBT (column 2 = transcript, used by FILTER_TABLES)
+gene_summary = gene_summary[["chromosome", "transcript", "geneID", "length", "obs_syn", "obs_mis", "obs_ptv", "geneSymbol"]]
 
 # Write output
 gene_summary.to_csv(

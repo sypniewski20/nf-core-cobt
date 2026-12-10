@@ -24,6 +24,7 @@ process MOSDEPTH_COVERAGE {
 process COVERAGE_10X {
     label 'renv'
     label 'tiny'
+    publishDir "${params.outdir}/mosdepth_coverage", mode: 'copy', overwrite: true
 
     input:
         path(mosdepth_coverage)

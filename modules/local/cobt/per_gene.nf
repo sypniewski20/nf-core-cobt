@@ -1,6 +1,6 @@
 process COUNT_PER_GENE {
     label 'cobt'
-    label 'xlarge'
+    label 'tiny'
 
     input:
         path(count_proba)

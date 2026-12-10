@@ -45,7 +45,7 @@ workflow COBT_ANALYSIS {
         val_assembly,
         ch_blacklist,
         HGNC_WEB_SCRAPING.out,
-        GNOMAD_COUNT_PROBA.out,
+        COUNT_PER_GENE.out,
         FILTER_TABLES.out.variant_number,
         FILTER_TABLES.out.homo_syn,
         FILTER_TABLES.out.hetero_syn,

@@ -215,22 +215,20 @@ blacklist_gene_symb <- as.character(
   scan(file = args$blacklist, what = "", sep = "\n")
 )
 
-# Theoretical probabilities of mutation
+# Theoretical probabilities of mutation: one row per gene (per_gene_count_gnomAD.py output)
 prob_theor <- read_tsv(args$gnomad) %>%
   dplyr::mutate(
-    chromosome = gsub(
-      "\\[chr",
-      "",
-      strsplit(
-        MappedGencodeGenomicRegions,
-        split = ":"
-      )[[1]][1]
-    ),
+    chromosome = as.character(chromosome),
     transcript = as.character(transcript),
-    geneID = as.character(geneID),
-    Region_alt_obs = Region_mis_obs + Region_ptv_obs
+    geneID = as.character(geneID)
   ) %>%
-  relocate(chromosome, .before = 1)
+  dplyr::rename(
+    Region_Length  = length,
+    Region_syn_obs = obs_syn,
+    Region_mis_obs = obs_mis,
+    Region_ptv_obs = obs_ptv
+  ) %>%
+  dplyr::mutate(Region_alt_obs = Region_mis_obs + Region_ptv_obs)
 
 usedtrans_df <- prob_theor %>%
   dplyr::group_by(geneID, transcript) %>%
@@ -271,6 +269,11 @@ genedb <- read_tsv(args$biomart) %>%
   left_join(prob_theor) %>%
   dplyr::mutate(ratiotrans = (usedtrans / TranscriptLength) * 100)
 
+# Poorly covered genes (collected BEFORE they are removed from genedb)
+poorlyCovGenes <- genedb %>%
+  dplyr::filter(ratiotrans <= 25) %>%
+  dplyr::pull(ENSG)
+
 # Remove too poorly genes
 genedb <- genedb %>%
   dplyr::filter(ratiotrans > 25)
@@ -278,11 +281,6 @@ genedb <- genedb %>%
 glimpse(genedb)
 
 # Remove blacklisted and poorly covered genes from theoretical probabilities
-poorlyCovGenes <- genedb %>%
-  dplyr::filter(ratiotrans <= 25) %>%
-  select(ENSG) %>%
-  pull()
-
 blacklist <- hgnc %>%
   dplyr::filter(geneSymbol %in% blacklist_gene_symb) %>%
   dplyr::select(ensg) %>%
