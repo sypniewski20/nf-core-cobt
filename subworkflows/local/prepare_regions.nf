@@ -22,21 +22,22 @@ workflow PREPARE_REGIONS {
 
     main:
 
-    ch_bam = channel
-        .fromPath(params.bams)
-        .splitCsv(header: true)
-        .map{ row  -> tuple(row.sample, file(row.bam), file(row.bai)) }
+    if (params.coverage) {
+        // Skip MOSDEPTH_COVERAGE and COVERAGE_10X entirely
+        ch_cov_samples = channel.value(file(params.coverage, checkIfExists: true))
+    }
+    else if (params.bams) {
+        ch_bam = channel
+            .fromPath(params.bams)
+            .splitCsv(header: true)
+            .map { row -> tuple(row.sample, file(row.bam), file(row.bai)) }
 
-
-    MOSDEPTH_COVERAGE(
-        ch_bam,
-        file(params.bed_intervals)
-    )
-
-    ch_cov_samples = COVERAGE_10X(
-        MOSDEPTH_COVERAGE.out.collect()
-    )
-
+        MOSDEPTH_COVERAGE(ch_bam, file(params.bed_intervals))
+        ch_cov_samples = COVERAGE_10X(MOSDEPTH_COVERAGE.out.collect())
+    }
+    else {
+        error "Provide either --bams <samplesheet.csv> or --coverage <coverage_10x_output>"
+    }
 
     FILTER_COVERAGE_PATIENTS(
         ch_vcf,
