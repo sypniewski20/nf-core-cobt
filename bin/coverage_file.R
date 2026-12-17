@@ -24,7 +24,16 @@ parser$add_argument(
   help = "Output BED-like file."
 )
 
-args <- parser$parse_args()
+debug_args <- c(
+  "-i", "testing_env/mosdepth_list.txt",
+  "-o", "testing_env/coverage.tsv"
+)
+
+if (interactive()) {
+  args <- parser$parse_args(debug_args)
+} else {
+  args <- parser$parse_args()
+}
 
 # Read input file list
 mosdepth_list <- readLines(args$input)
@@ -36,56 +45,44 @@ if (n_samples == 0) {
   stop("No input files provided.")
 }
 
-# Read and merge coverage files
 cov_df <- mosdepth_list |>
   map(~ {
     sample_name <- gsub(
       ".thresholds.bed.gz", "",
       basename(.x)
     )
-
+    
     fread(.x) |>
-      transmute(
-        chromosome = `#chrom`,
-        start = start,
-        end = end,
-        !!sample_name := as.integer(
-          `10X` / (`end` - `start`) >= 0.9
-        )
-      )
+      mutate(!!sample_name := as.integer(`10X` > 0)) |>
+      select(`#chrom`:end, all_of(sample_name))
   }) |>
-  reduce(full_join, by = c("chromosome", "start", "end"))
+  reduce(full_join, by = c("#chrom", "start", "end")) |>
+  mutate(
+    coverage_fraction = rowMeans(
+      pick(-`#chrom`, -start, -end),
+      na.rm = TRUE
+    ),
+    coverage_sum = rowSums(
+      pick(-`#chrom`, -start, -end,-coverage_fraction),
+      na.rm = TRUE
+    ),
+    `#chrom` = gsub("^chr", "", `#chrom`)
+  ) |>
+  filter(coverage_fraction >= 0.9) |>
+  select(`#chrom`:end,
+         coverage_sum)
 
 if (nrow(cov_df) == 0) {
   stop("No variants in the file. Check chromosome prefix.")
 }
 
-# Calculate number of samples meeting coverage criterion
-cov_file <- cov_df |>
-  mutate(
-    cov_sum = rowSums(
-      across(-c(chromosome, start, end)),
-      na.rm = TRUE
-    )
-  ) |>
-  filter(cov_sum >= ceiling(0.9 * n_samples)) |>
-  mutate(
-    start = as.integer(start) + 1,
-    end = as.integer(end)
-  ) |>
-  mutate(
-    chromosome = factor(
-      chromosome,
-      levels = c(as.character(1:22), "X", "Y")
-    )
-  ) |>
-  arrange(chromosome, start) |>
-  select(chromosome, start, end, cov_sum) |>
-  mutate(chromosome = as.character(chromosome))
+if (cov_df$coverage_sum %% 1 != 0) {
+  stop("Coverage sum should be integer")
+}
 
 # Write output
 fwrite(
-  cov_file,
+  cov_df,
   args$output,
   sep = "\t",
   col.names = FALSE

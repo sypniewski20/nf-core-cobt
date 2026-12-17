@@ -72,7 +72,12 @@ gnomad = hl.read_table(args.gnomad_hail).select(
 
 gnomad = gnomad.key_by('locus')
 
-freq_key = 'gnomad' if args.assembly == 'hg19' else 'adj'
+if args.assembly == 'hg19':
+    freq_key = 'gnomad'
+elif args.assembly == 'hg38':
+    freq_key = 'adj'
+else:
+    raise ValueError(f"Unsupported assembly: {args.assembly}")
 
 gnomad_index = hl.eval(
     gnomad.freq_index_dict[freq_key]

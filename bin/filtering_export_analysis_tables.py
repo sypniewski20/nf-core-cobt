@@ -119,7 +119,13 @@ if not os.path.exists(gnomad_file):
     sys.exit(f"Error: File '{gnomad_file}' does not exist.")
 gnomad = hl.read_table(gnomad_file)
 # CHANGED: hl.eval reads the global field directly
-gnomad_index = hl.eval(gnomad.freq_index_dict['adj'])
+
+if args.assembly == 'hg38':
+    gnomad_index = hl.eval(gnomad.freq_index_dict['adj'])
+elif args.assembly == 'hg19':
+    gnomad_index = hl.eval(gnomad.freq_index_dict['gnomad'])
+
+
 # CHANGED: join on locus AND alleles (the table's own key). Keyed by locus only, Hail takes the
 # first gnomAD allele at that position, so at multi-allelic sites you got another allele's AF.
 # This assumes your VCF has one ALT allele per record (e.g. split with bcftools norm -m-any).
