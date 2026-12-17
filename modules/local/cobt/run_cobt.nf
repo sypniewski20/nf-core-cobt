@@ -31,7 +31,7 @@ process RUN_COBT {
             assembly == 'hg38' ?
                 'https://github.com/RausellLab/COBT/raw/refs/heads/main/data/proteincodinggene_db_biomart_hg38_grch38.tsv' :
             assembly == 'hg19' ?
-                'URL_TO_HG19_BIOMART_FILE' :
+                'https://github.com/RausellLab/COBT/raw/refs/heads/main/data/proteincodinggene_db_biomart_hg19_grch37.tsv' :
                 biomart
         )
 

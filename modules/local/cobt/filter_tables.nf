@@ -31,9 +31,12 @@ process FILTER_TABLES {
 
         mkdir -p tmp
 
+        for i in {1..22} X Y MT; do echo -e "chr\${i}\\t\${i}"; done > chr_map.txt
+
         bcftools +fill-tags ${vcf} -Ou -- -t AN,AC,AF | \
+        bcftools annotate --rename-chrs chr_map.txt -Ou | \
         bcftools view -T ${bed} -Ou | \
-        bcftools filter -i 'AF<=${params.af_threshold} & AC>0 & GQ > 20 & DP > 8' -Oz -o af_filtered_bed_${vcf}
+        bcftools filter -i 'AF<=${params.af_threshold} & AC>0 & FORMAT/GQ > 20 & FORMAT/DP > 10' -Oz -o af_filtered_bed_${vcf}
         tabix -fp vcf af_filtered_bed_${vcf}
 
         filtering_export_analysis_tables.py -c ${task.cpus} \
