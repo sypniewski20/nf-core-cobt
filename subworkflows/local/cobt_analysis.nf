@@ -19,7 +19,6 @@ workflow COBT_ANALYSIS {
             ? params.biomart_hg38
             : params.biomart_hg19
 
-
     GNOMAD_COUNT_PROBA(
         val_assembly,
         ch_regions,

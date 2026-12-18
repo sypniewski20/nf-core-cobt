@@ -39,6 +39,7 @@ workflow {
         error "Invalid --assembly '${params.assembly}'. Expected 'hg38' or 'hg19'."
     }
 
+
     ch_vcf = Channel.of(
         tuple(
             file(params.vcf),
@@ -52,7 +53,6 @@ workflow {
     ch_blacklist_bed   = Channel.fromPath(requireParam('blacklist_bed'), checkIfExists: true)
     ch_blacklist_table = Channel.fromPath(requireParam('blacklist_table'), checkIfExists: true)
     ch_vep_cache_dir   = Channel.fromPath(requireParam('vep_cache_dir'), type: 'dir', checkIfExists: true)
-    ch_assembly        = Channel.value(params.assembly)
 
     PREPARE_REGIONS(
         ch_vcf,
@@ -60,13 +60,13 @@ workflow {
         ch_appris,
         ch_gencode,
         ch_blacklist_bed,
-        ch_assembly
+        params.assembly
     )
 
     ANNOTATE_VCF(
         ch_vcf,
         ch_vep_cache_dir,
-        ch_assembly,
+        params.assembly,
         PREPARE_REGIONS.out.transcripts
     )
 
@@ -76,6 +76,6 @@ workflow {
         ch_gnomad_hail,
         PREPARE_REGIONS.out.transcripts,
         ch_blacklist_table,
-        ch_assembly
+        params.assembly
     )
 }

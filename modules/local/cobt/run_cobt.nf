@@ -27,14 +27,6 @@ process RUN_COBT {
         path("mut_tables/*_table.txt"),             emit: mut_tables
 
     script:
-        def biomart_path = biomart ?: (
-            assembly == 'hg38' ?
-                'https://github.com/RausellLab/COBT/raw/refs/heads/main/data/proteincodinggene_db_biomart_hg38_grch38.tsv' :
-            assembly == 'hg19' ?
-                'https://github.com/RausellLab/COBT/raw/refs/heads/main/data/proteincodinggene_db_biomart_hg19_grch37.tsv' :
-                biomart
-        )
-
         def blacklist_path = blacklist_table ?: 'https://github.com/RausellLab/COBT/raw/refs/heads/main/data/Table_S7_gene_exclusion_list_final.txt'
         """
         case_only_burden_test.R \
@@ -42,7 +34,7 @@ process RUN_COBT {
             --blacklist ${blacklist_path} \
             --hgnc ${hgnc} \
             --gnomad ${gnomad_count} \
-            --biomart ${biomart_path} \
+            --biomart ${biomart} \
             --variant-number ${variant_number} \
             --homo-syn ${homo_syn} \
             --hetero-syn ${hetero_syn} \
